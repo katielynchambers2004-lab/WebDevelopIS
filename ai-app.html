@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Wimbledon Tennis Simulator</title>
+    <style>
+        body {
+            background: #1e1e1e;
+            color: white;
+            text-align: center;
+            font-family: Arial, sans-serif;
+        }
+
+        #scoreboard {
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        #scoreboard span {
+            margin: 0 15px;
+        }
+
+        canvas {
+            background: #2b8a3e; /* Wimbledon green */
+            border: 3px solid white;
+            display: block;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🏆 Wimbledon Tennis Simulator</h1>
+
+    <!-- Scoreboard -->
+    <div id="scoreboard">
+        <span id="playerScore">0</span> -
+        <span id="opponentScore">0</span>
+        <br />
+        <span id="playerGames">Games: 0</span>
+        <span id="opponentGames">Games: 0</span>
+        <br />
+        <span id="playerSets">Sets: 0</span>
+        <span id="opponentSets">Sets: 0</span>
+    </div>
+
+    <!-- Game Canvas -->
+    <canvas id="tennisCanvas" width="500" height="700"></canvas>
+
+<script>
+// Improved tennis simulator script
+// Drop-in replacement for the original file
+
+// --- Game Initialization ---
+const canvas = document.getElementById('tennisCanvas');
+const ctx = canvas.getContext('2d');
+
+const width = canvas.width;
+const height = canvas.height;
+
+// --- Game Constants and Variables ---
+const PLAYER_SPEED = 5;
+const OPPONENT_SPEED = 3.5;
+const POWER_BOOST = 1.8; // Multiplier for velocity during a power hit
+const MAX_SPEED = 10;
+
+// Scoring
+let playerScore = 0;
+let opponentScore = 0;
+let playerGames = 0;
+let opponentGames = 0;
+let playerSets = 0;
+let opponentSets = 0;
+const SETS_TO_WIN = 3;
+
+// Game State
+let isGameOver = false;
+let winnerMessage = "";
+
+// Scoring mapping
+const TENNIS_SCORES = ["0", "15", "30", "40", "AD"];
+
+// --- Game Objects ---
+
+const player = {
+    width: 60,
+    height: 10,
+    x: width / 2 - 30,
+    y: height - 20,
+    dx: 0,
+    color: 'blue',
+    isHitting: false,
+};
+
+const opponent = {
+    width: 60,
+    height: 10,
+    x: width / 2 - 30,
+    y: 10,
+    color: 'red'
+};
+
+const ball = {
+    radius: 5,
+    x: width / 2,
+    y: height / 2,
+    vx: 3,
+    vy: -3,
+    color: 'yellow'
+};
+
+// --- Drawing Functions ---
+
+function drawCourt() {
+    ctx.fillStyle = "#2b8a3e"; // Wimbledon green background
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 3;
+
+    // Outer court lines
+    ctx.strokeRect(20, 20, width - 40, height - 40);
+
+    // Net
+    ctx.beginPath();
+    ctx.moveTo(20, height / 2);
+    ctx.lineTo(width - 20, height / 2);
+    ctx.stroke();
+}
+
+function drawPlayer() {
+    ctx.fillStyle = player.color;
+    ctx.fillRect(player.x, player.y, player.width, player.height);
+}
+
+function drawOpponent() {
+    ctx.fillStyle = opponent.color;
+    ctx.fillRect(opponent.x, opponent.y, opponent.width, opponent.height);
+}
+
+function drawBall() {
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+    ctx.fillStyle = ball.color;
+    ctx.fill();
+    ctx.closePath();
+}
+
+function drawGameOver() {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.fillStyle = 'white';
+    ctx.font = '26px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(winnerMessage, width / 2, height / 2);
+    ctx.font = '16px Arial';
+    ctx.fillText("Refresh to play again", width / 2, height / 2 + 40);
+}
+
+// --- Update/Logic ---
+
+function updatePlayer() {
+    player.x += player.dx;
+
+    if (player.x < 0) player.x = 0;
+    if (player.x + player.width > width) player.x = width - player.width;
+}
+
+function updateOpponent() {
+    const centerOpponent = opponent.x + opponent.width / 2;
+    const centerBall = ball.x;
+
+    // Add randomness so opponent sometimes misses
+    const skill = 0.85; // 1.0 = perfect, lower = more mistakes
+    if (Math.random() < skill) {
+        if (centerOpponent < centerBall - 5) {
+            opponent.x += OPPONENT_SPEED;
+        } else if (centerOpponent > centerBall + 5) {
+            opponent.x -= OPPONENT_SPEED;
+        }
+    }
+
+    if (opponent.x < 0) opponent.x = 0;
+    if (opponent.x + opponent.width > width) opponent.x = width - opponent.width;
+}
+
+function resetBall(servingTo = null) {
+    ball.x = width / 2;
+    ball.y = height / 2;
+    ball.vx = Math.random() > 0.5 ? 3 : -3;
+    ball.vy = servingTo === "player" ? 3 : -3;
+}
+
+function checkForSetWinner() {
+    let setWinner = null;
+
+    if (playerGames >= 6 && playerGames >= opponentGames + 2) setWinner = "player";
+    if (opponentGames >= 6 && opponentGames >= playerGames + 2) setWinner = "opponent";
+
+    if (setWinner) {
+        if (setWinner === "player") playerSets++;
+        else opponentSets++;
+
+        if (playerSets === SETS_TO_WIN) {
+            winnerMessage = "YOU WIN THE MATCH!";
+            isGameOver = true;
+        }
+        if (opponentSets === SETS_TO_WIN) {
+            winnerMessage = "OPPONENT WINS.";
+            isGameOver = true;
+        }
+
+        playerGames = 0;
+        opponentGames = 0;
+    }
+}
+
+function pointScored(winner) {
+    if (winner === "player") playerScore++;
+    else opponentScore++;
+
+    // Deuce logic
+    if (playerScore >= 3 && opponentScore >= 3) {
+        if (playerScore === opponentScore) {
+            playerScore = 3;
+            opponentScore = 3;
+        } else if (playerScore - opponentScore >= 2) {
+            playerGames++;
+            playerScore = 0;
+            opponentScore = 0;
+            checkForSetWinner();
+        } else if (opponentScore - playerScore >= 2) {
+            opponentGames++;
+            playerScore = 0;
+            opponentScore = 0;
+            checkForSetWinner();
+        }
+    } else {
+        if (playerScore >= 4 && playerScore - opponentScore >= 1) {
+            playerGames++;
+            playerScore = 0;
+            opponentScore = 0;
+            checkForSetWinner();
+        } else if (opponentScore >= 4 && opponentScore - playerScore >= 1) {
+            opponentGames++;
+            playerScore = 0;
+            opponentScore = 0;
+            checkForSetWinner();
+        }
+    }
+
+    resetBall(winner === "player" ? "opponent" : "player");
+}
+
+function updateBall() {
+    ball.x += ball.vx;
+    ball.y += ball.vy;
+
+    if (ball.x + ball.radius > width || ball.x - ball.radius < 0)
+        ball.vx = -ball.vx;
+
+    // Player hit
+    if (
+        ball.vy > 0 &&
+        ball.y + ball.radius >= player.y &&
+        ball.x >= player.x &&
+        ball.x <= player.x + player.width
+    ) {
+        ball.vy = -Math.abs(ball.vy);
+        if (player.isHitting) {
+            ball.vy *= POWER_BOOST;
+            ball.vx *= POWER_BOOST;
+        }
+    }
+
+    // Opponent hit
+    if (
+        ball.vy < 0 &&
+        ball.y - ball.radius <= opponent.y + opponent.height &&
+        ball.x >= opponent.x &&
+        ball.x <= opponent.x + opponent.width
+    ) {
+        ball.vy = Math.abs(ball.vy);
+    }
+
+    // Out of bounds
+    if (ball.y - ball.radius <= 0) pointScored("player");
+    if (ball.y + ball.radius >= height) pointScored("opponent");
+}
+
+function updateScoreboard() {
+    const p = document.getElementById("playerScore");
+    const o = document.getElementById("opponentScore");
+
+    let pDisplay, oDisplay;
+
+    if (playerScore >= 3 && opponentScore >= 3) {
+        if (playerScore === opponentScore) {
+            pDisplay = "40";
+            oDisplay = "40";
+        } else if (playerScore > opponentScore) {
+            pDisplay = "AD";
+            oDisplay = "40";
+        } else {
+            pDisplay = "40";
+            oDisplay = "AD";
+        }
+    } else {
+        pDisplay = TENNIS_SCORES[playerScore] || "40";
+        oDisplay = TENNIS_SCORES[opponentScore] || "40";
+    }
+
+    p.textContent = pDisplay;
+    o.textContent = oDisplay;
+
+    document.getElementById("playerGames").textContent = "Games: " + playerGames;
+    document.getElementById("opponentGames").textContent = "Games: " + opponentGames;
+    document.getElementById("playerSets").textContent = "Sets: " + playerSets;
+    document.getElementById("opponentSets").textContent = "Sets: " + opponentSets;
+}
+
+function gameLoop() {
+    ctx.clearRect(0, 0, width, height);
+    drawCourt();
+
+    if (isGameOver) {
+        drawGameOver();
+        return;
+    }
+
+    updatePlayer();
+    updateOpponent();
+    updateBall();
+    updateScoreboard();
+
+    drawPlayer();
+    drawOpponent();
+    drawBall();
+
+    requestAnimationFrame(gameLoop);
+}
+
+// Input Handling
+document.addEventListener("keydown", (e) => {
+    if (e.code === "ArrowLeft") player.dx = -PLAYER_SPEED;
+    if (e.code === "ArrowRight") player.dx = PLAYER_SPEED;
+    if (e.code === "Space") player.isHitting = true;
+});
+
+document.addEventListener("keyup", (e) => {
+    if (e.code === "ArrowLeft" || e.code === "ArrowRight") player.dx = 0;
+    if (e.code === "Space") player.isHitting = false;
+});
+
+// Start
+resetBall();
+gameLoop();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,148 @@
+body{
+    font-family: 'Times New Roman', Times, serif;
+}
+h1, h2, h3, h4, h5, h6, p{
+    font-family: 'Times New Roman', Times, serif;
+    text-align: center;
+}
+a{
+    font-family: 'Times New Roman', Times, serif;
+}
+.TNRFont{
+    font-family: 'Times New Roman', Times, serif;
+}
+/* Custom Background Color (Wimbledon Theme) */
+body {
+    background-color: #f0f0f0; 
+    color: #333; 
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+/* Style Definition 1: Header Styling (Dark Green) */
+#header-area {
+    background-color: #006400; 
+    color: white;
+    padding: 20px;
+    text-align: center;
+    border-bottom: 5px solid #5d3a77;
+    /* Custom Style for the Quote Section Title on the Professional Page */ 
+}
+
+/* Style Definition 2: Centering Main Content Sections (White Background) */
+#video-section, #data-section, #links-footer {
+    width: 90%;
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 20px;
+    background-color: #ffffff; 
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    
+    /* *** KEY CHANGE HERE: Center text within the content blocks *** */
+    text-align: center; 
+}
+h1{
+    color: white;
+}
+/* Style Definition 3: Heading Colors */
+h2, h3 {
+    color: #006400; 
+    margin-bottom: 15px;
+    text-align: center;
+}
+a{
+    color: white;
+}
+/* Style Definition 4: Link Colors (Wimbledon Purple) */
+a {
+    color: #5d3a77; 
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+a:hover {
+    color: #8c5d9a; 
+    text-decoration: underline;
+}
+
+/* Custom Image Styling */
+#custom-image {
+    max-width: 70%;
+    height: auto;
+    display: block;
+    margin: 20px auto; /* Ensures the image block itself is centered */
+    border: 3px solid #006400;
+    border-radius: 10px;
+    opacity: 0.9;
+}
+
+/* Nested List Styling for better visibility and centering */
+ol, ul {
+    /* Set max width for better readability when centered */
+    max-width: 600px; 
+    /* Center the list block itself */
+    margin: 20px auto; 
+    /* Re-align text to the left inside the list for readability */
+    text-align: left; 
+    list-style-position: outside; /* Keeps bullets outside the list text */
+}
+
+/* Ensure embedded IFRAMES are centered if they aren't 100% wide */
+iframe {
+    display: block;
+    margin: 20px auto;
+}
+/* Rule to ensure navigation links in the header are white */
+#header-area a {
+    color: white; 
+    /* Optionally, set a custom font weight to make it stand out */
+    font-weight: bold;
+}
+
+/* Add a hover state for better user experience (optional) */
+#header-area a:hover {
+    color: #ffd700; /* Gold color on hover for a premium feel */
+    text-decoration: none;
+}
+/* Custom CSS to force the Tableau visualization container to center */
+.tableauPlaceholder {
+    /* Set a specific, non-100% width so the margins can push it center */
+    width: 842px !important; /* Forces the default width of the chart */
+    margin: 0 auto !important; /* Centers the block itself */
+}
+/* Style for the new fact blocks to keep text aligned and spaced nicely */
+.fact-block {
+    margin: 20px auto;
+    padding: 10px;
+    max-width: 800px; /* Limits width for readability */
+}
+
+.fact-block p {
+    margin-bottom: 10px;
+}
+/* Rule to increase the font size for text inside the links-footer section */
+#links-footer p {
+    font-size: 1.2em; /* This increases the size by 20% relative to the base font size */
+    margin-bottom: 15px; /* Add a little extra space between links */
+}
+/* Rule to center secondary titles (h4) within the main content */
+main h4 {
+    text-align: center !important;
+}
+
+/* Rule to center all paragraph text within the main content */
+main p {
+    text-align: center !important;
+}
+
+/* Rule to center the bulleted lists (ul and li) within the main content */
+main ul {
+    /* Centering the list container */
+    text-align: center !important;
+    /* Forces the list item bullets and text to center */
+    list-style-position: inside !important; 
+}
+
